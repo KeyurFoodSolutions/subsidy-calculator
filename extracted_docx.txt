@@ -1,0 +1,650 @@
+1. PMFME calculator — HTML
+This replaces your existing PMFME_Calculator.html UI.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMFME Machinery & EMI Calculator</title>
+<style>
+:root {
+  --navy: #101c2c;
+  --orange: #f4a340;
+  --bg: #f4f6f8;
+  --muted: #718096;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: #1c2a39;
+}
+.container {
+  max-width: 1050px;
+  margin: auto;
+  padding: 30px 18px;
+}
+.hero {
+  background: linear-gradient(120deg,#101c2c,#203954);
+  color: white;
+  padding: 38px;
+  border-radius: 20px;
+}
+.hero h1 { font-size: 36px; }
+.hero p { color: #c6d1dd; }
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 22px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #e4e9ef;
+}
+h2 { color: var(--navy); }
+.field {
+  margin-bottom: 17px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+  font-size: 15px;
+}
+input:focus {
+  outline: 2px solid var(--orange);
+}
+button {
+  border: 0;
+  padding: 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.calculate {
+  background: var(--orange);
+  width: 100%;
+  color: #172638;
+}
+.result {
+  background: var(--navy);
+  color: white;
+}
+.result h2 { color: white; }
+.emi {
+  font-size: 42px;
+  color: #ffbd69;
+  font-weight: bold;
+  margin: 10px 0 25px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #ffffff25;
+  font-size: 13px;
+}
+.row span { color: #bdc9d4; }
+.row strong { text-align: right; }
+.whatsapp {
+  background: #1e9c65;
+  color: white;
+  width: 100%;
+  margin-top: 20px;
+}
+.pdf {
+  background: transparent;
+  color: white;
+  border: 1px solid #ffffff50;
+  width: 100%;
+  margin-top: 10px;
+}
+.note {
+  margin-top: 20px;
+  padding: 17px;
+  border-radius: 10px;
+  background: #fff7e9;
+  color: #77551e;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.status {
+  font-size: 12px;
+  color: #bdc9d4;
+  margin-top: 12px;
+}
+@media(max-width:750px) {
+  .layout { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 27px; }
+  .hero { padding: 25px; }
+}
+@media print {
+  .hero,.form-card,.actions,.note { display:none; }
+  .layout { display:block; }
+  .result { background:white; color:black; }
+  .result h2,.row strong,.row span { color:black; }
+  .emi { color:black; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="hero">
+  <small>PMFME FINANCIAL ESTIMATOR</small>
+  <h1>Machinery Investment & EMI Calculator</h1>
+  <p>Calculate your indicative PMFME subsidy and expected monthly bank EMI.</p>
+</header>
+<div class="layout">
+<section class="card form-card">
+  <h2>Applicant Details</h2>
+  <form id="calculatorForm">
+    <div class="field">
+      <label>Full Name *</label>
+      <input id="name" required maxlength="100" placeholder="Enter full name">
+    </div>
+    <div class="field">
+      <label>WhatsApp Number *</label>
+      <input id="phone" required maxlength="10"
+      inputmode="numeric" placeholder="10-digit mobile number">
+    </div>
+    <div class="field">
+      <label>District *</label>
+      <input id="district" required placeholder="Enter district">
+    </div>
+    <div class="field">
+      <label>Machinery Cost (₹) *</label>
+      <input id="machinery" type="number"
+      min="1" max="100000000" required placeholder="Enter machinery cost">
+    </div>
+    <button class="calculate" type="submit">
+      CALCULATE MY ESTIMATE →
+    </button>
+  </form>
+</section>
+<section class="card result" id="result">
+  <h2>Your Financial Estimate</h2>
+  <small>ILLUSTRATIVE MONTHLY EMI</small>
+  <div class="emi" id="emi">₹0</div>
+  <div class="row">
+    <span>Machinery Cost</span>
+    <strong id="cost">₹0</strong>
+  </div>
+  <div class="row">
+    <span>Indicative Subsidy</span>
+    <strong id="subsidy">₹0</strong>
+  </div>
+  <div class="row">
+    <span>Beneficiary Contribution</span>
+    <strong id="contribution">₹0</strong>
+  </div>
+  <div class="row">
+    <span>Illustrative Bank Finance</span>
+    <strong id="loan">₹0</strong>
+  </div>
+  <div class="row">
+    <span>Interest Rate Assumed</span>
+    <strong>11% p.a.</strong>
+  </div>
+  <div class="row">
+    <span>Tenure Assumed</span>
+    <strong>5 Years</strong>
+  </div>
+  <div class="row">
+    <span>Applicant</span>
+    <strong id="applicant">-</strong>
+  </div>
+  <div class="row">
+    <span>District</span>
+    <strong id="resultDistrict">-</strong>
+  </div>
+  <div class="actions">
+    <button class="whatsapp" onclick="shareWhatsApp()">
+      SHARE CALCULATION ON WHATSAPP
+    </button>
+    <button class="pdf" onclick="window.print()">
+      SAVE AS PDF
+    </button>
+  </div>
+  <div class="status" id="saveStatus"></div>
+</section>
+</div>
+<div class="note">
+<strong>Important PMFME Disclaimer:</strong><br>
+For eligible individual micro-enterprises, the scheme provides
+35% credit-linked capital subsidy on eligible project cost,
+subject to a maximum of ₹10 lakh per unit. Minimum beneficiary
+contribution is generally 10%. The subsidy is back-ended and
+is not deducted upfront from the bank finance in this EMI estimate.
+This calculator uses machinery cost alone as a simplified proxy
+for eligible project cost. The actual eligible project cost,
+subsidy, loan amount, interest rate, tenure and EMI depend on
+scheme eligibility, applicable guidelines and bank appraisal.
+The assumed interest rate of 11% and tenure of 5 years are
+illustrative, not guaranteed scheme terms. This is not a loan
+sanction or subsidy approval.
+</div>
+</div>
+<script>
+// ===================================
+// CONFIGURATION
+// ===================================
+const CONFIG = {
+  APPS_SCRIPT_URL: "PASTE_YOUR_DEPLOYED_WEB_APP_URL_HERE",
+  INTEREST_RATE: 11,
+  TENURE_YEARS: 5
+};
+let calculation = null;
+const money = amount =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0
+  }).format(Math.round(amount));
+// ===================================
+// EMI CALCULATION
+// ===================================
+function calculateEMI(principal, rate, years) {
+  const months = years * 12;
+  const monthlyRate = rate / 1200;
+  if (!principal) return 0;
+  if (!monthlyRate) return principal / months;
+  const factor = Math.pow(1 + monthlyRate, months);
+  return principal * monthlyRate * factor /
+    (factor - 1);
+}
+// ===================================
+// GOOGLE SHEET SAVE
+// ===================================
+async function saveToGoogleSheet(data) {
+  const url = CONFIG.APPS_SCRIPT_URL;
+  if (!url || url.includes("PASTE_YOUR")) {
+    document.getElementById("saveStatus").textContent =
+      "Google Sheets not connected. Configure the Apps Script URL.";
+    return;
+  }
+  document.getElementById("saveStatus").textContent =
+    "Submitting information to Google Sheets...";
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(data)
+    });
+    document.getElementById("saveStatus").textContent =
+      "Submission request sent. Verify the Google Sheet for the saved record.";
+  } catch (error) {
+    console.error(error);
+    document.getElementById("saveStatus").textContent =
+      "Unable to submit. Check your Apps Script deployment.";
+  }
+}
+// ===================================
+// MAIN CALCULATOR
+// ===================================
+document.getElementById("calculatorForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const district = document.getElementById("district").value.trim();
+  const machinery = Number(document.getElementById("machinery").value);
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    alert("Enter a valid 10-digit Indian WhatsApp number.");
+    return;
+  }
+  if (!Number.isFinite(machinery) ||
+      machinery <= 0 ||
+      machinery > 100000000) {
+    alert("Enter a valid machinery cost.");
+    return;
+  }
+  // PMFME estimate assumptions
+  const subsidy = Math.min(
+    machinery * 0.35,
+    1000000
+  );
+  const contribution = machinery * 0.10;
+  const bankFinance = machinery - contribution;
+  // EMI is based on the illustrative bank finance.
+  // Back-ended subsidy is not deducted upfront.
+  const emi = calculateEMI(
+    bankFinance,
+    CONFIG.INTEREST_RATE,
+    CONFIG.TENURE_YEARS
+  );
+  calculation = {
+    name,
+    phone,
+    district,
+    machineryCost: machinery,
+    subsidy,
+    contribution,
+    bankFinance,
+    emi,
+    interestRate: CONFIG.INTEREST_RATE,
+    tenureYears: CONFIG.TENURE_YEARS,
+    createdAt: new Date().toISOString()
+  };
+  document.getElementById("emi").textContent = money(emi);
+  document.getElementById("cost").textContent = money(machinery);
+  document.getElementById("subsidy").textContent = money(subsidy);
+  document.getElementById("contribution").textContent = money(contribution);
+  document.getElementById("loan").textContent = money(bankFinance);
+  document.getElementById("applicant").textContent = name;
+  document.getElementById("resultDistrict").textContent = district;
+  await saveToGoogleSheet(calculation);
+});
+// ===================================
+// WHATSAPP SHARING
+// ===================================
+function shareWhatsApp() {
+  if (!calculation) {
+    alert("Calculate your estimate first.");
+    return;
+  }
+  const r = calculation;
+  const message = `
+*PMFME MACHINERY COST & EMI ESTIMATE*
+*Applicant Details*
+Name: ${r.name}
+WhatsApp: ${r.phone}
+District: ${r.district}
+*Financial Details*
+Machinery Cost: ${money(r.machineryCost)}
+Indicative Subsidy: ${money(r.subsidy)}
+Beneficiary Contribution: ${money(r.contribution)}
+Illustrative Bank Finance: ${money(r.bankFinance)}
+*EMI ESTIMATE*
+Expected Monthly EMI: ${money(r.emi)}
+Interest Rate Assumed: ${r.interestRate}% p.a.
+Tenure Assumed: ${r.tenureYears} Years
+*IMPORTANT*
+Subsidy is calculated at 35% of eligible project cost, subject to a maximum of ₹10 lakh for eligible individual units. Machinery cost alone is used as a simplified proxy in this estimate.
+The subsidy is back-ended and is not deducted from the initial bank finance for this EMI illustration. Actual eligibility, eligible cost, subsidy, loan and bank EMI depend on applicable PMFME guidelines and bank approval. Interest and tenure are illustrative assumptions, not guaranteed terms.
+This is not a subsidy approval or loan sanction.
+`;
+  const url =
+    "https://wa.me/?text=" + encodeURIComponent(message);
+  window.open(url, "_blank");
+}
+</script>
+</body>
+</html>
+2. Google Apps Script — Code.gs
+This script automatically creates your Google Spreadsheet and a Leads tab with the required columns.
+/****************************************************
+ PMFME CALCULATOR - GOOGLE SHEETS INTEGRATION
+****************************************************/
+const CONFIG = {
+  ADMIN_EMAIL: "aaranpatel2904@gmail.com",
+  SPREADSHEET_NAME: "PMFME Calculator - Applicant Leads",
+  SHEET_NAME: "Leads"
+};
+/****************************************************
+ 1. CREATE GOOGLE SHEET AUTOMATICALLY
+****************************************************/
+function setupSheet() {
+  const properties =
+    PropertiesService.getScriptProperties();
+  let spreadsheetId =
+    properties.getProperty("PMFME_SPREADSHEET_ID");
+  let spreadsheet;
+  if (spreadsheetId) {
+    spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  } else {
+    spreadsheet = SpreadsheetApp.create(
+      CONFIG.SPREADSHEET_NAME
+    );
+    spreadsheetId = spreadsheet.getId();
+    properties.setProperty(
+      "PMFME_SPREADSHEET_ID",
+      spreadsheetId
+    );
+  }
+  let sheet =
+    spreadsheet.getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(CONFIG.SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    const headers = [
+      "Timestamp",
+      "Applicant Name",
+      "WhatsApp Number",
+      "District",
+      "Machinery Cost",
+      "Indicative Subsidy",
+      "Beneficiary Contribution",
+      "Illustrative Bank Finance",
+      "Expected Monthly EMI",
+      "Assumed Interest Rate",
+      "Assumed Tenure",
+      "Source"
+    ];
+    sheet.getRange(
+      1, 1, 1, headers.length
+    ).setValues([headers]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(
+      1, 1, 1, headers.length
+    )
+    .setBackground("#17283d")
+    .setFontColor("#ffffff")
+    .setFontWeight("bold");
+    sheet.autoResizeColumns(1, headers.length);
+  }
+  // Share spreadsheet with administrator.
+  if (CONFIG.ADMIN_EMAIL) {
+    DriveApp.getFileById(spreadsheetId)
+      .addEditor(CONFIG.ADMIN_EMAIL);
+  }
+  Logger.log("Google Sheet URL: " + spreadsheet.getUrl());
+  return spreadsheet.getUrl();
+}
+/****************************************************
+ 2. RECEIVE DATA FROM HTML
+****************************************************/
+function doPost(e) {
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error("No submitted data.");
+    }
+    const data = JSON.parse(
+      e.postData.contents
+    );
+    validateData(data);
+    const spreadsheetId =
+      PropertiesService.getScriptProperties()
+      .getProperty("PMFME_SPREADSHEET_ID");
+    if (!spreadsheetId) {
+      throw new Error("Run setupSheet() first.");
+    }
+    const spreadsheet =
+      SpreadsheetApp.openById(spreadsheetId);
+    const sheet =
+      spreadsheet.getSheetByName(CONFIG.SHEET_NAME);
+    if (!sheet) {
+      throw new Error("Leads sheet not found.");
+    }
+    const row = [
+      new Date(),
+      safeCell(data.name),
+      "'" + String(data.phone),
+      safeCell(data.district),
+      Number(data.machineryCost),
+      Number(data.subsidy),
+      Number(data.contribution),
+      Number(data.bankFinance),
+      Number(data.emi),
+      Number(data.interestRate),
+      Number(data.tenureYears),
+      "PMFME Calculator"
+    ];
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      sheet.appendRow(row);
+    } finally {
+      lock.releaseLock();
+    }
+    return response({
+      success: true,
+      message: "Data saved successfully."
+    });
+  } catch (error) {
+    console.error(error);
+    return response({
+      success: false,
+      message: error.message
+    });
+  }
+}
+/****************************************************
+ 3. VALIDATE USER DATA
+****************************************************/
+function validateData(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid data.");
+  }
+  if (!String(data.name || "").trim()) {
+    throw new Error("Name is required.");
+  }
+  if (!/^[6-9][0-9]{9}$/.test(String(data.phone || ""))) {
+    throw new Error("Invalid mobile number.");
+  }
+  if (!String(data.district || "").trim()) {
+    throw new Error("District is required.");
+  }
+  const fields = [
+    "machineryCost",
+    "subsidy",
+    "contribution",
+    "bankFinance",
+    "emi",
+    "interestRate",
+    "tenureYears"
+  ];
+  fields.forEach(function(field) {
+    const value = Number(data[field]);
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error("Invalid field: " + field);
+    }
+  });
+  if (Number(data.machineryCost) <= 0) {
+    throw new Error("Machinery cost must be positive.");
+  }
+}
+/****************************************************
+ 4. PREVENT FORMULA INJECTION
+****************************************************/
+function safeCell(value) {
+  const text = String(value || "").trim();
+  if (/^[=+\-@]/.test(text)) {
+    return "'" + text;
+  }
+  return text;
+}
+/****************************************************
+ 5. JSON RESPONSE
+****************************************************/
+function response(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+/****************************************************
+ 6. GET SPREADSHEET URL
+****************************************************/
+function showSpreadsheetUrl() {
+  const id =
+    PropertiesService.getScriptProperties()
+    .getProperty("PMFME_SPREADSHEET_ID");
+  if (!id) {
+    throw new Error("Run setupSheet() first.");
+  }
+  Logger.log(
+    SpreadsheetApp.openById(id).getUrl()
+  );
+}
+3. Google Sheets setup — follow these steps
+Create Apps Script
+Open Google Apps Script and create a new project.
+Paste the Apps Script
+Replace the contents of Code.gs with the complete script above.
+Set administrator email
+ADMIN_EMAIL: "aaranpatel2904@gmail.com"
+Create the spreadsheet
+Select setupSheet from the function dropdown and click Run. Authorize Google permissions.
+This creates the spreadsheet and shares it with the configured administrator email.
+Deploy as Web App
+Click Deploy → New deployment → Web app.
+Execute as: Me
+Who has access: Anyone
+Deploy and copy the Web App URL ending in /exec.
+Connect HTML to Google Sheets
+Find this setting in your HTML:
+APPS_SCRIPT_URL: "PASTE_YOUR_DEPLOYED_WEB_APP_URL_HERE"
+Replace it with your actual deployment URL.
+Test the complete functionality
+Enter applicant details, calculate the estimate, then check the Google Sheet for the new row. Test WhatsApp sharing separately.
+4. Google Sheet structure
+Your spreadsheet will automatically contain this table:
+Column
+Data
+A
+Timestamp
+B
+Applicant Name
+C
+WhatsApp Number
+D
+District
+E
+Machinery Cost
+F
+Indicative Subsidy
+G
+Beneficiary Contribution
+H
+Illustrative Bank Finance
+I
+Expected Monthly EMI
+J
+Assumed Interest Rate
+K
+Assumed Tenure
+L
+Source
+5. Important calculation clarification
+The calculation is intentionally separated into two parts:
+Calculation
+Formula
+Subsidy
+35% of eligible cost, capped at ₹10 lakh
+Contribution
+10% of project cost
+Illustrative bank finance
+90% of project cost
+EMI
+Standard reducing-balance EMI
+Example: Machinery cost ₹5,00,000
+Subsidy estimate: ₹1,75,000
+Beneficiary contribution: ₹50,000
+Illustrative bank finance: ₹4,50,000
+EMI at 11% for 5 years: approximately ₹9,784/month.
+The subsidy is not subtracted from the initial bank finance in this illustration. The actual subsidy calculation must use the officially accepted eligible project cost, not automatically the machinery invoice amount.
